@@ -1,0 +1,199 @@
+{
+  "name": "Daily AI Newsletter",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "725a7520-acca-499a-bf3b-d60da61a15fe",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://newsapi.org/v2/everything?q=artificial+intelligence&sortBy=publishedAt&language=en&pageSize=5&apiKey=e6b14f03895b4008911df66cbfeb55c2",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d4e876a7-f8b9-44ab-93bc-a943c0a42d88",
+      "name": "Fetch AI News"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a4770658-e674-4c34-9bdb-dbc106f49512",
+              "name": "=headlines",
+              "value": "={{$json[\"articles\"].map(item => item.title).join(\"\\n\")}}",
+              "type": "string"
+            },
+            {
+              "id": "013da56f-ab1e-4224-9632-7b7997728e89",
+              "name": "=descriptions",
+              "value": "={{$json[\"articles\"].map(item => item.description).join(\"\\n\")}}",
+              "type": "string"
+            },
+            {
+              "id": "ac724457-4a5a-4289-a1a8-14319aba0df7",
+              "name": "=links",
+              "value": "={{$json[\"articles\"].map(item => item.url).join(\"\\n\")}}",
+              "type": "string"
+            },
+            {
+              "id": "755de087-5c74-49cb-9eb1-a5683232a351",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "4a8713ad-9e1a-4b36-a513-6fc9d9c9c42c",
+      "name": "Extract News Data"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-3.5-turbo",
+          "mode": "list",
+          "cachedResultName": "GPT-3.5-TURBO"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Summarize these AI news headlines in a friendly tone like a newsletter:\n\n{{$json[\"headlines\"]}}\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        624,
+        0
+      ],
+      "id": "b3cd4dda-a532-49fa-abc5-8f8ef45f66e8",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "eOBsoLEavzQ9dsBw",
+          "name": "OpenAi account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "tanisha17.6.2004@gmail.com",
+        "subject": "Daily AI Newsletter",
+        "emailType": "text",
+        "message": "={{ $json.message.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        976,
+        0
+      ],
+      "id": "2d3c9d38-e28f-4d41-9064-1eee2310fcc5",
+      "name": "Send a message",
+      "webhookId": "4c100442-6926-48a6-b776-8b3aa6c2fdab",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "BJ3Te2Ti9B72OXir",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch AI News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch AI News": {
+      "main": [
+        [
+          {
+            "node": "Extract News Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract News Data": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "282c580e-735b-487b-974d-31c0259bde86",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "852768c969a81a2f9bd3ab820367f470584e7705fda034e247859bad59345241"
+  },
+  "id": "Y4l50ozq3fq6qJOb",
+  "tags": []
+}
